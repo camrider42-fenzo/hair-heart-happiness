@@ -26,6 +26,7 @@
   --muted: #5c564c;
   --danger: #8c3a32;
   --header-h: 3.6rem;
+  --tools-h: 0px;
   --line-h: 1.9rem;
   --serif: "Cormorant Garamond", Palatino, "Palatino Linotype", Georgia, serif;
   --sans: "Nunito Sans", "Segoe UI", sans-serif;
@@ -555,6 +556,20 @@ h1, h2, h3, h4, p {
   font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/*
+  Wide screens flatten the menu wrapper so the date, status, buttons,
+  and backup note lay out exactly as they did before the phone menu.
+*/
+.tool-menu,
+.tool-panel {
+  display: contents;
+}
+
+.tool-menu-btn,
+.menu-status {
+  display: none;
 }
 
 .date-label input {
@@ -1145,6 +1160,157 @@ dialog p {
 }
 
 /* ---------- wider screens ---------- */
+
+/* Phone: one sticky row (date + Menu). The rest drops down over the page. */
+@media (max-width: 719px) {
+  :root {
+    --header-h: 2.75rem;
+    --tools-h: 2.65rem;
+  }
+
+  .brand img {
+    width: 44px;
+  }
+
+  .site-header {
+    min-height: var(--header-h);
+    padding: 0.1rem 0.4rem;
+  }
+
+  .nav a {
+    min-height: 2.4rem;
+    padding: 0.15rem 0.4rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+
+  .tools {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    min-height: var(--tools-h);
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    top: var(--header-h);
+  }
+
+  .date-label {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .date-label-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .date-label input {
+    width: 100%;
+    min-height: 2.15rem;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.92rem;
+  }
+
+  /* Kept in the accessibility tree so “Saved” still announces. */
+  .save-state {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .tool-menu {
+    display: block;
+    position: relative;
+    flex: 0 0 auto;
+  }
+
+  .tool-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.15rem;
+    min-width: 4.4rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--teal);
+    background: #fff;
+    color: var(--teal-deep);
+    font-family: var(--label);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .tool-menu-btn[aria-expanded="true"] {
+    background: var(--teal);
+    color: #fff;
+  }
+
+  .tool-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.35rem);
+    width: min(16.5rem, calc(100vw - 1.25rem));
+    padding: 0.7rem 0.7rem 0.55rem;
+    background: var(--paper);
+    border: 1px solid rgba(36, 84, 108, 0.2);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(36, 84, 108, 0.18);
+    z-index: 40;
+  }
+
+  .tool-menu.is-open .tool-panel {
+    display: block;
+  }
+
+  .menu-status {
+    display: block;
+    margin: 0 0 0.45rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .tool-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tool-actions button {
+    width: 100%;
+  }
+
+  .device-note {
+    flex-basis: auto;
+    margin-top: 0.55rem;
+  }
+
+  /* Anchor jumps and focus scrolls stop below the two sticky rows. */
+  html {
+    scroll-padding-top: calc(var(--header-h) + var(--tools-h));
+  }
+
+  #curl,
+  #heart,
+  #happiness {
+    scroll-margin-top: 0.45rem;
+  }
+}
 
 @media (max-width: 420px) {
   .day-row label {

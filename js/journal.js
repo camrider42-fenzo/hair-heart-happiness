@@ -243,6 +243,8 @@
 
   function setStatus(text) {
     if (saveState) saveState.textContent = text;
+    var menuStatus = document.getElementById("menu-status");
+    if (menuStatus) menuStatus.textContent = text;
   }
 
   function currentISO() {
@@ -396,6 +398,44 @@
   }
 
   function bindEvents() {
+    /* Phone-only menu. On a wide screen the panel is flattened into the bar. */
+    var toolMenu = document.getElementById("tool-menu");
+    var toolPanel = document.getElementById("tool-panel");
+    var menuBtn = document.getElementById("btn-tools");
+    var phoneQuery = window.matchMedia("(max-width: 719px)");
+
+    function setMenu(open) {
+      var show = open && phoneQuery.matches;
+      menuBtn.setAttribute("aria-expanded", show ? "true" : "false");
+      toolMenu.classList.toggle("is-open", show);
+      if (show) toolPanel.removeAttribute("inert");
+      else if (phoneQuery.matches) toolPanel.setAttribute("inert", "");
+      else toolPanel.removeAttribute("inert");
+    }
+
+    function syncMenuMode() {
+      setMenu(false);
+    }
+
+    menuBtn.addEventListener("click", function () {
+      setMenu(menuBtn.getAttribute("aria-expanded") !== "true");
+    });
+
+    toolPanel.addEventListener("click", function (event) {
+      if (event.target.closest("button")) setMenu(false);
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!toolMenu.contains(event.target)) setMenu(false);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") setMenu(false);
+    });
+
+    if (phoneQuery.addEventListener) phoneQuery.addEventListener("change", syncMenuMode);
+    syncMenuMode();
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
     });

@@ -232,18 +232,31 @@
     </section>
 
     <form id="journal" autocomplete="off">
+      <!--
+        On a wide screen these controls sit in one wrapping bar.
+        On a phone, .tool-menu collapses history/export/import/clear
+        and the backup note into a dropdown so the sticky strip is
+        only the date and a Menu button.
+      -->
       <div class="tools" id="tools">
-        <label class="date-label" for="entry-date">Journal date
+        <label class="date-label" for="entry-date">
+          <span class="date-label-text">Journal date</span>
           <input type="date" id="entry-date" name="entry-date" required>
         </label>
         <p class="save-state" id="save-state" role="status" aria-live="polite">Loading…</p>
-        <div class="tool-actions">
-          <button type="button" id="btn-history">History</button>
-          <button type="button" id="btn-export">Export</button>
-          <button type="button" id="btn-import">Import</button>
-          <button type="button" id="btn-clear" class="btn-clear">Clear this day</button>
+        <div class="tool-menu" id="tool-menu">
+          <button type="button" class="tool-menu-btn" id="btn-tools" aria-expanded="false" aria-controls="tool-panel">Menu</button>
+          <div class="tool-panel" id="tool-panel">
+            <p class="menu-status" id="menu-status" aria-hidden="true">Loading…</p>
+            <div class="tool-actions">
+              <button type="button" id="btn-history">History</button>
+              <button type="button" id="btn-export">Export</button>
+              <button type="button" id="btn-import">Import</button>
+              <button type="button" id="btn-clear" class="btn-clear">Clear this day</button>
+            </div>
+            <p class="device-note">Entries stay in this browser. Export a JSON backup before you clear the browser’s data.</p>
+          </div>
         </div>
-        <p class="device-note">Entries stay in this browser. Export a JSON backup before you clear the browser’s data.</p>
         <input type="file" id="import-file" accept="application/json,.json" hidden>
       </div>
 
