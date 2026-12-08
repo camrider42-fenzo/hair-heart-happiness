@@ -1,5 +1,6 @@
 /* ============================================================
    The Hair, Heart, & Happiness Journal — on-device entries
+   cspell:ignore Voss voss
 
    There are no accounts. Each calendar day is one record in
    localStorage under STORAGE_KEY. The day-of-week circles and
@@ -9,7 +10,7 @@
    Yes/no pills are exclusive. The open circles in the original
    journal are independent, so those groups are checkboxes.
 
-   A brand-new day pre-selects the weekday that matches the date,
+   A brand-new day preselects the weekday that matches the date,
    but that default alone is not written to storage. The first
    real edit saves the whole day. Clearing every field removes
    the day so the history calendar stays honest.
@@ -151,6 +152,13 @@
     base.happiness.thankful = pad(base.happiness.thankful, 3);
     ["have", "fillWith", "combo", "application", "diffuse", "sealWith"].forEach(function (key) {
       if (!Array.isArray(base.curl[key])) base.curl[key] = [];
+      base.curl[key] = base.curl[key].map(function (item) {
+        /* cspell:ignore innerpeace airdry -- older entries stored those labels */
+        if (item === "innerpeace") return "inner peace";
+        if (item === "innerpeace + sweet spirit") return "inner peace + sweet spirit";
+        if (item === "airdry") return "air-dry";
+        return item;
+      });
     });
     return base;
   }

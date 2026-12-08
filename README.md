@@ -1,6 +1,6 @@
 # The Hair, Heart, & Happiness Journal
 
-An interactive edition of **The Hair, Heart, & Happiness Journal: A Curly Girls Guide to Self Acceptance** by Casey Voss (The Curl Boss).
+An interactive edition of **The Hair, Heart, & Happiness Journal: A Curly Girl's Guide to Self Acceptance** by Casey Voss (The Curl Boss).
 
 There are no accounts and no server. Each visitor’s journal stays in their own browser (`localStorage`). The same static files work on a laptop and on a phone.
 
@@ -22,11 +22,9 @@ Any static file server works. Links to `css/`, `js/`, and `assets/` are relative
 - **Hello Curlfriend** — the letter and the keyword glossary (Detoxing, Hydration, Filling, Seal, Diffusing).
 - **11 steps of curly hair wellness** — the hand-drawn icons from the journal. “Scan the QR code to order products” opens the link that was encoded in the QR.
 - **Product Combinations** — wash routines, refresh routines, the styling tip, and the same shop link.
-- **Daily Curl Tracker** — weekday, day 1–7, the hair scale from VERRY SAD to VERRY HAPPY, yes/no pills, circle checkboxes, and the written lines.
+- **Daily Curl Tracker** — weekday, day 1–7, the hair scale from VERY SAD to VERY HAPPY, yes/no pills, circle checkboxes, and the written lines.
 - **Heart Tracker** and **Happiness Tracker** — the feeling boxes, lists, affirmation, and the arched More / Less panels.
 - **History** — a month calendar. Days with an entry are filled. Choose a day to open it.
-
-Wording is copied from the printed journal, including the original spellings “sclap”, “Tea towl”, “throughly”, and “VERRY”.
 
 The QR code on the steps page and the products page both decode to:
 
