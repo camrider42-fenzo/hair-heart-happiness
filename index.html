@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    The Hair, Heart, & Happiness Journal
+    Casey Voss — The Curl Boss
+    cspell:ignore Voss Curlfriend Innersense
+    A static interactive edition of the 2024 guide. Relative URLs
+    (css/, js/, assets/) keep it working at the GitHub Pages project
+    path /hair-heart-happiness/ and when opened from any folder.
+  -->
+  <title>The Hair, Heart, &amp; Happiness Journal — Casey Voss</title>
+  <meta name="description" content="A Curly Girl's Guide to self acceptance. Track your hair, heart, and happiness. Entries stay on this device.">
+  <meta name="theme-color" content="#24546c">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Great+Vibes&family=Josefin+Sans:wght@400;500;600&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,700;1,6..12,400&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="#cover">
+      <img src="assets/logo-dark.png" alt="" width="331" height="249">
+      <span class="sr-only">The Hair, Heart, and Happiness Journal, home</span>
+    </a>
+    <nav class="nav" aria-label="Journal sections">
+      <a href="#cover">Cover</a>
+      <a href="#letter">Letter</a>
+      <a href="#steps">11 Steps</a>
+      <a href="#products">Products</a>
+      <a href="#curl">Curl</a>
+      <a href="#heart">Heart</a>
+      <a href="#happiness">Happiness</a>
+      <a href="#history">History</a>
+    </nav>
+  </header>
+
+  <p class="banner" id="storage-banner" hidden>
+    This browser is not keeping saved entries. They will disappear when you close the tab. Export a backup before you leave.
+  </p>
+  <noscript>
+    <p class="banner">JavaScript is off, so entries cannot be saved on this device. You can still read the guide.</p>
+  </noscript>
+
+  <main id="main">
+    <section class="cover" id="cover" aria-labelledby="cover-title">
+      <h1 id="cover-title" class="sr-only">The Hair, Heart, &amp; Happiness Journal, 2024. A Curly Girl's Guide to Self Acceptance, by Casey Voss, The Curl Boss.</h1>
+      <!-- The cover type is part of the original artwork, so the page shows that raster rather than resetting the title in web fonts. -->
+      <img class="cover-art" src="assets/cover.jpg" width="1000" height="1546" alt="Cover of The Hair, Heart, and Happiness Journal, 2024. Deep teal with orange lilies, pink peonies, a hairbrush, a pink heart, and a hand mirror. A Curly Girl's Guide to self acceptance. Casey Voss, The Curl Boss.">
+      <a class="begin" href="#letter">Open the journal</a>
+    </section>
+
+    <section class="sheet letter" id="letter" aria-labelledby="letter-title">
+      <img class="corner corner-tl" src="assets/corner-tl.png" alt="">
+      <img class="corner corner-tr" src="assets/corner-tr.png" alt="">
+      <img class="corner corner-bl" src="assets/corner-bl.png" alt="">
+      <img class="corner corner-br" src="assets/corner-br.png" alt="">
+      <div class="sheet-body">
+        <h2 class="greeting" id="letter-title">Hello Curlfriend,</h2>
+        <p>I’m so happy you are going on this self-acceptance journey. Remember it is a journey, not a destination. Slow down and take the time to reflect.</p>
+        <p>Curly hair is not something that needs to be “fixed.” Just understood. Much like our emotions. Daily we will begin to track our hair, heart, and happiness. I think you will find that these are all connected.</p>
+        <p>Some keywords that can help.</p>
+        <dl class="glossary">
+          <div>
+            <dt>Detoxing:</dt>
+            <dd> the process of removing build-up from water, environment, and products.</dd>
+          </div>
+          <div>
+            <dt>Hydration:</dt>
+            <dd> The amount of water the hair can hold.</dd>
+          </div>
+          <div>
+            <dt>Filling.</dt>
+            <dd> Curly hair is like a road full of potholes. Filling is the process of smoothing the surface of the hair by applying a product that can hold the water in the hair. Usually a cream or leave-in.</dd>
+          </div>
+          <div>
+            <dt>Seal.</dt>
+            <dd> This is the outside layer that forms a cast. This is what actually seals the water in.</dd>
+          </div>
+          <div>
+            <dt>Diffusing.</dt>
+            <dd> This is how we get the most water locked in quickly. If you air dry the hair is more likely to frizz and lay flat.</dd>
+          </div>
+        </dl>
+        <p class="signoff">Your friend,</p>
+        <p class="signature">Casey</p>
+      </div>
+    </section>
+
+    <section class="sheet" id="steps" aria-labelledby="steps-title">
+      <img class="corner corner-tl" src="assets/corner-tl.png" alt="">
+      <img class="corner corner-tr" src="assets/corner-tr.png" alt="">
+      <img class="corner corner-bl" src="assets/corner-bl.png" alt="">
+      <img class="corner corner-br" src="assets/corner-br.png" alt="">
+      <div class="sheet-body">
+        <div class="steps-head">
+          <img class="steps-logo" src="assets/logo-dark.png" alt="Casey Voss, The Curl Boss" width="331" height="249">
+          <h2 class="steps-title" id="steps-title">
+            <span class="big">11</span>
+            <span class="words">steps <small>of curly hair wellness</small></span>
+          </h2>
+        </div>
+        <div class="steps-layout">
+        <ol class="steps" role="list">
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <img src="assets/icons/step-01.png" alt="" width="209" height="280">
+            <p>Wet hair and take hair bath and emulsify apply at the scalp smearing hairline. Add water as needed.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <img src="assets/icons/step-02.png" alt="" width="238" height="280">
+            <p>Apply more mid length to end creating suds full length of hair. Rinse. Double cleanse if needed.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <img src="assets/icons/step-03.png" alt="" width="221" height="280">
+            <p>Add gumball amount of conditioner. Apply mid length to ends. Work extra up to scalp.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">4</span>
+            <img src="assets/icons/step-04.png" alt="" width="257" height="280">
+            <p>Brush through to remove shed hair and create even saturation. Add more for even slip.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">5</span>
+            <img src="assets/icons/step-05.png" alt="" width="329" height="280">
+            <p>Rinse thoroughly.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">6</span>
+            <img src="assets/icons/step-06.png" alt="" width="256" height="280">
+            <p>Fill the hair in sections. Use a clip to divide in 3 sections.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">7</span>
+            <img src="assets/icons/step-07.png" alt="" width="295" height="280">
+            <p>Each curl should have slip and be juicy. Add water to sections as needed. Think grapes.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">8</span>
+            <img src="assets/icons/step-08.png" alt="" width="244" height="280">
+            <p>Seal. Keep your hand like a duck bill and apply sealer to each section. This will be the outside layer.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">9</span>
+            <img src="assets/icons/step-09.png" alt="" width="270" height="280">
+            <p>Tea towel pulse 10 times. Listen for squish. Create curls.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">10</span>
+            <img src="assets/icons/step-10.png" alt="" width="208" height="280">
+            <p>Wet plop with I’m On-It bonnet.</p>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">11</span>
+            <img src="assets/icons/step-11.png" alt="" width="137" height="280">
+            <p>Diffuse for best curls.</p>
+          </li>
+        </ol>
+        <!--
+          QR decoded from the journal artwork:
+          https://linktr.ee/qr/b5633260-12e9-4b63-88cf-95c5e2a1e22e?utm_source=qr_code
+          The products page uses the same code.
+        -->
+        <div class="qr-row">
+          <a class="qr-link" href="https://linktr.ee/qr/b5633260-12e9-4b63-88cf-95c5e2a1e22e?utm_source=qr_code" target="_blank" rel="noopener noreferrer">
+            <img src="assets/qr.png" alt="" width="280" height="280">
+            <span>Scan the QR code to order products.</span>
+          </a>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet" id="products" aria-labelledby="products-title">
+      <img class="corner corner-tl" src="assets/corner-tl.png" alt="">
+      <img class="corner corner-tr" src="assets/corner-tr.png" alt="">
+      <img class="corner corner-bl" src="assets/corner-bl.png" alt="">
+      <img class="corner corner-br" src="assets/corner-br.png" alt="">
+      <div class="sheet-body">
+        <h2 id="products-title">Product Combinations<br>for Perfect Curls</h2>
+        <p class="subhead">Shop My Favorite Products</p>
+        <div class="shop-blurb">
+          <p><strong>*Scan the QR code*</strong> to shop all my favorite Innersense products, as well as my Etsy shop, favorite clips, blow dryers, and much more!</p>
+          <a class="shop-link" href="https://linktr.ee/qr/b5633260-12e9-4b63-88cf-95c5e2a1e22e?utm_source=qr_code" target="_blank" rel="noopener noreferrer">
+            <img src="assets/qr.png" alt="QR code linking to Casey Voss’s product list" width="280" height="280">
+          </a>
+        </div>
+        <p class="intro">For the best curls, make sure you apply your first layer of product on soaking wet curls. I personally like to apply mine in the shower. Below are some of my favorite product combinations to help you achieve your best curls!</p>
+        <div class="routine-grid">
+          <div>
+            <h3>Wash Routines</h3>
+            <h4>For All Hair Types</h4>
+            <ul>
+              <li>Mix <strong>Serenity Smoothing Cream</strong> with <strong>I Create Volume</strong> in your hand.</li>
+              <li>Apply the mixture by brushing it into your curls.</li>
+              <li>Layer with <strong>I Create Definition</strong> for extra hold and curl definition.</li>
+            </ul>
+            <h4>For Fine Hair</h4>
+            <ul>
+              <li>In your hand, mix 3-5 pumps of <strong>Sweet Spirit</strong> with <strong>I Create Volume</strong>.</li>
+              <li>Apply in sections, brushing the product in thoroughly.</li>
+              <li>Finish by layering <strong>I Create Hold</strong> and <strong>I Create Lift</strong> mixed together as a cocktail.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Refresh Routines</h3>
+            <h4>For Most Hair Types</h4>
+            <ul>
+              <li>Mix <strong>Sweet Spirit</strong> with <strong>I Create Volume</strong>, and milk the mixture into dry hair.</li>
+            </ul>
+            <h4>For More Curl</h4>
+            <ul>
+              <li>Lightly mist your hair with water and apply a layer of <strong>Curl Memory</strong>.</li>
+            </ul>
+            <h4>For a Soft Refresh</h4>
+            <ul>
+              <li>Mix <strong>Inner Peace</strong> with <strong>Sweet Spirit</strong> and gently apply to revive your curls.</li>
+            </ul>
+            <h3 class="tip">Styling Tip</h3>
+            <p>Always diffuse your curls <strong>**100%**</strong> after product application to lock in definition. Once dry, break the cast using I Create Shine for a soft, touchable finish!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <form id="journal" autocomplete="off">
+      <!--
+        On a wide screen these controls sit in one wrapping bar.
+        On a phone, .tool-menu collapses history/export/import/clear
+        and the backup note into a dropdown so the sticky strip is
+        only the date and a Menu button.
+      -->
+      <div class="tools" id="tools">
+        <label class="date-label" for="entry-date">
+          <span class="date-label-text">Journal date</span>
+          <input type="date" id="entry-date" name="entry-date" required>
+        </label>
+        <p class="save-state" id="save-state" role="status" aria-live="polite">Loading…</p>
+        <div class="tool-menu" id="tool-menu">
+          <button type="button" class="tool-menu-btn" id="btn-tools" aria-expanded="false" aria-controls="tool-panel">Menu</button>
+          <div class="tool-panel" id="tool-panel">
+            <p class="menu-status" id="menu-status" aria-hidden="true">Loading…</p>
+            <div class="tool-actions">
+              <button type="button" id="btn-history">History</button>
+              <button type="button" id="btn-export">Export</button>
+              <button type="button" id="btn-import">Import</button>
+              <button type="button" id="btn-clear" class="btn-clear">Clear this day</button>
+            </div>
+            <p class="device-note">Entries stay in this browser. Export a JSON backup before you clear the browser’s data.</p>
+          </div>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" hidden>
+      </div>
+
+      <section class="sheet" id="curl" aria-labelledby="curl-title">
+        <img class="corner corner-tl" src="assets/corner-tl.png" alt="">
+        <img class="corner corner-tr" src="assets/corner-tr.png" alt="">
+        <img class="corner corner-bl" src="assets/corner-bl.png" alt="">
+        <img class="corner corner-br" src="assets/corner-br.png" alt="">
+        <div class="sheet-body">
+          <p class="print-date" id="print-date"></p>
+          <h2 id="curl-title">Daily Curl Tracker</h2>
+
+          <fieldset>
+            <legend class="sr-only">Day of the week</legend>
+            <div class="day-row" role="presentation">
+              <label><input type="radio" name="weekday" value="mon" data-bind="curl.weekday" aria-label="Monday"><span aria-hidden="true">MON</span></label>
+              <label><input type="radio" name="weekday" value="tues" data-bind="curl.weekday" aria-label="Tuesday"><span aria-hidden="true">TUES</span></label>
+              <label><input type="radio" name="weekday" value="wed" data-bind="curl.weekday" aria-label="Wednesday"><span aria-hidden="true">WED</span></label>
+              <label><input type="radio" name="weekday" value="thurs" data-bind="curl.weekday" aria-label="Thursday"><span aria-hidden="true">THURS</span></label>
+              <label><input type="radio" name="weekday" value="fri" data-bind="curl.weekday" aria-label="Friday"><span aria-hidden="true">FRI</span></label>
+              <label><input type="radio" name="weekday" value="sat" data-bind="curl.weekday" aria-label="Saturday"><span aria-hidden="true">SAT</span></label>
+              <label><input type="radio" name="weekday" value="sun" data-bind="curl.weekday" aria-label="Sunday"><span aria-hidden="true">SUN</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="sr-only">Day of the routine, 1 through 7</legend>
+            <div class="day-row">
+              <span class="day-word">DAY</span>
+              <label><input type="radio" name="routineDay" value="1" data-bind="curl.routineDay" aria-label="Day 1"><span aria-hidden="true">1</span></label>
+              <label><input type="radio" name="routineDay" value="2" data-bind="curl.routineDay" aria-label="Day 2"><span aria-hidden="true">2</span></label>
+              <label><input type="radio" name="routineDay" value="3" data-bind="curl.routineDay" aria-label="Day 3"><span aria-hidden="true">3</span></label>
+              <label><input type="radio" name="routineDay" value="4" data-bind="curl.routineDay" aria-label="Day 4"><span aria-hidden="true">4</span></label>
+              <label><input type="radio" name="routineDay" value="5" data-bind="curl.routineDay" aria-label="Day 5"><span aria-hidden="true">5</span></label>
+              <label><input type="radio" name="routineDay" value="6" data-bind="curl.routineDay" aria-label="Day 6"><span aria-hidden="true">6</span></label>
+              <label><input type="radio" name="routineDay" value="7" data-bind="curl.routineDay" aria-label="Day 7"><span aria-hidden="true">7</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="hair-row">
+            <legend id="hair-label">The Hair Tracker</legend>
+            <div class="scale">
+              <span class="pole" id="pole-sad">VERY<br>SAD</span>
+              <div class="scale-track" role="presentation">
+                <label><input type="radio" name="hair" value="1" data-bind="curl.hair" aria-label="Very sad"><span class="dot"></span></label>
+                <label><input type="radio" name="hair" value="2" data-bind="curl.hair" aria-label="Sad"><span class="dot"></span></label>
+                <label><input type="radio" name="hair" value="3" data-bind="curl.hair" aria-label="In between"><span class="dot"></span></label>
+                <label><input type="radio" name="hair" value="4" data-bind="curl.hair" aria-label="Happy"><span class="dot"></span></label>
+                <label><input type="radio" name="hair" value="5" data-bind="curl.hair" aria-label="Very happy"><span class="dot"></span></label>
+              </div>
+              <span class="pole" id="pole-happy">VERY<br>HAPPY</span>
+            </div>
+          </fieldset>
+
+          <div class="tracker-grid">
+            <div>
+              <fieldset>
+                <legend id="q-bonnet">Did I sleep in my bonnet?</legend>
+                <div class="yn" role="group" aria-labelledby="q-bonnet" data-bind="curl.bonnet">
+                  <button type="button" data-value="yes" aria-pressed="false">YES</button>
+                  <button type="button" data-value="no" aria-pressed="false">NO</button>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend id="q-bun">Did I sleep in a bun?</legend>
+                <div class="yn" role="group" aria-labelledby="q-bun" data-bind="curl.bun">
+                  <button type="button" data-value="yes" aria-pressed="false">YES</button>
+                  <button type="button" data-value="no" aria-pressed="false">NO</button>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend id="q-wash">Was it wash day?</legend>
+                <div class="yn" role="group" aria-labelledby="q-wash" data-bind="curl.washDay">
+                  <button type="button" data-value="yes" aria-pressed="false">YES</button>
+                  <button type="button" data-value="no" aria-pressed="false">NO</button>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>What did I fill with:</legend>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="sweet spirit leave in"><span>SWEET SPIRIT LEAVE IN</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="quiet calm"><span>QUIET CALM</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="serenity smoothing cream"><span>SERENITY SMOOTHING CREAM</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="i create volume"><span>I CREATE VOLUME</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="inner peace"><span>INNER PEACE</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend id="q-soaking">Was my hair soaking wet?</legend>
+                <div class="yn" role="group" aria-labelledby="q-soaking" data-bind="curl.soaking">
+                  <button type="button" data-value="yes" aria-pressed="false">YES</button>
+                  <button type="button" data-value="no" aria-pressed="false">NO</button>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Did I layer or cocktail?</legend>
+                <div class="checks inline-checks">
+                  <label class="check"><input type="checkbox" data-bind="curl.application" value="layer"><span>LAYER</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.application" value="cocktail"><span>COCKTAIL</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>What did I seal with:</legend>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" data-bind="curl.sealWith" value="i create hold"><span>I CREATE HOLD</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.sealWith" value="i create curl memory"><span>I CREATE CURL MEMORY</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.sealWith" value="i create lift"><span>I CREATE LIFT</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.sealWith" value="i create definition"><span>I CREATE DEFINITION</span></label>
+                </div>
+              </fieldset>
+            </div>
+            <div>
+              <fieldset>
+                <legend>Do I have:</legend>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" data-bind="curl.have" value="frizz"><span>FRIZZ</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.have" value="definition"><span>DEFINITION</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.have" value="volume"><span>VOLUME</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.have" value="stringy curls"><span>STRINGY CURLS</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend id="q-refresh">Did I need to refresh?</legend>
+                <div class="yn" role="group" aria-labelledby="q-refresh" data-bind="curl.refresh">
+                  <button type="button" data-value="yes" aria-pressed="false">YES</button>
+                  <button type="button" data-value="no" aria-pressed="false">NO</button>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>What combo did I use?</legend>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" data-bind="curl.combo" value="sweet spirit + volume"><span>SWEET SPIRIT + VOLUME</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.combo" value="lift + curl memory"><span>LIFT + CURL MEMORY</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.combo" value="inner peace + sweet spirit"><span>INNER PEACE + SWEET SPIRIT</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.combo" value="curl memory"><span>CURL MEMORY</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.combo" value="other"><span>OTHER</span></label>
+                </div>
+                <label class="sr-only" for="combo-other">Other combo</label>
+                <input class="write-in" id="combo-other" type="text" data-bind="curl.comboOther" autocomplete="off">
+              </fieldset>
+              <fieldset>
+                <legend>Did I diffuse or air-dry?</legend>
+                <div class="checks inline-checks">
+                  <label class="check"><input type="checkbox" data-bind="curl.diffuse" value="diffuse"><span>DIFFUSE</span></label>
+                  <label class="check"><input type="checkbox" data-bind="curl.diffuse" value="air-dry"><span>AIR-DRY</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend for="curl-result">What was the result?</legend>
+                <label class="sr-only" for="curl-result">What was the result?</label>
+                <textarea class="lines" id="curl-result" data-bind="curl.result" rows="3" spellcheck="true"></textarea>
+              </fieldset>
+              <fieldset>
+                <legend>What did I like?</legend>
+                <label class="sr-only" for="curl-liked">What did I like?</label>
+                <textarea class="lines" id="curl-liked" data-bind="curl.liked" rows="3" spellcheck="true"></textarea>
+              </fieldset>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet" id="heart" aria-labelledby="heart-title">
+        <img class="corner corner-tl" src="assets/corner-tl.png" alt="">
+        <img class="corner corner-tr" src="assets/corner-tr.png" alt="">
+        <img class="corner corner-bl" src="assets/corner-bl.png" alt="">
+        <img class="corner corner-br" src="assets/corner-br.png" alt="">
+        <div class="sheet-body">
+          <h2 id="heart-title">Heart Tracker</h2>
+          <p class="kicker">Heart tracker is how we feel inside and the little things we can do to recognize our thoughts.</p>
+
+          <fieldset>
+            <legend>Today I’m feeling :</legend>
+            <div class="feelings">
+              <input type="text" aria-label="Feeling 1" data-bind="heart.feelings.0" autocomplete="off">
+              <input type="text" aria-label="Feeling 2" data-bind="heart.feelings.1" autocomplete="off">
+              <input type="text" aria-label="Feeling 3" data-bind="heart.feelings.2" autocomplete="off">
+              <input type="text" aria-label="Feeling 4" data-bind="heart.feelings.3" autocomplete="off">
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>My favorite moment of the day :</legend>
+            <label class="sr-only" for="heart-moment">My favorite moment of the day</label>
+            <textarea class="lines" id="heart-moment" data-bind="heart.moment" rows="4" spellcheck="true"></textarea>
+          </fieldset>
+
+          <fieldset>
+            <legend>Tomorrow I look forward to :</legend>
+            <div class="num-lines">
+              <label class="num-line"><span>1.</span><input type="text" aria-label="Tomorrow, 1" data-bind="heart.tomorrow.0" autocomplete="off"></label>
+              <label class="num-line"><span>2.</span><input type="text" aria-label="Tomorrow, 2" data-bind="heart.tomorrow.1" autocomplete="off"></label>
+              <label class="num-line"><span>3.</span><input type="text" aria-label="Tomorrow, 3" data-bind="heart.tomorrow.2" autocomplete="off"></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Did I tell someone I love them?</legend>
+            <label class="sr-only" for="heart-love">Did I tell someone I love them?</label>
+            <textarea class="lines" id="heart-love" data-bind="heart.toldLove" rows="3" spellcheck="true"></textarea>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="sheet" id="happiness" aria-labelledby="happiness-title">
+        <img class="corner corner-tl" src="assets/corner-tl.png" alt="">
+        <img class="corner corner-tr" src="assets/corner-tr.png" alt="">
+        <img class="corner corner-bl" src="assets/corner-bl.png" alt="">
+        <img class="corner corner-br" src="assets/corner-br.png" alt="">
+        <div class="sheet-body">
+          <h2 id="happiness-title">Happiness Tracker</h2>
+          <p class="kicker">Happiness is a state of mind. You can bring happiness into your life with the practice of gratitude and reflection.</p>
+
+          <fieldset>
+            <legend id="affirm-label">Affirmation / Scripture :</legend>
+            <div class="scripture">
+              <textarea aria-labelledby="affirm-label" data-bind="happiness.affirmation" rows="4" spellcheck="true"></textarea>
+            </div>
+            <p class="psalm">MY FAVORITE IS PSALM 139</p>
+          </fieldset>
+
+          <fieldset>
+            <legend>Today I’m thankful for :</legend>
+            <div class="num-lines">
+              <label class="num-line"><span>1.</span><input type="text" aria-label="Thankful, 1" data-bind="happiness.thankful.0" autocomplete="off"></label>
+              <label class="num-line"><span>2.</span><input type="text" aria-label="Thankful, 2" data-bind="happiness.thankful.1" autocomplete="off"></label>
+              <label class="num-line"><span>3.</span><input type="text" aria-label="Thankful, 3" data-bind="happiness.thankful.2" autocomplete="off"></label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Something I’m proud of :</legend>
+            <label class="sr-only" for="happy-proud">Something I’m proud of</label>
+            <textarea class="lines" id="happy-proud" data-bind="happiness.proud" rows="3" spellcheck="true"></textarea>
+          </fieldset>
+
+          <div class="arches">
+            <div class="arch">
+              <h3 id="more-label">More of this:</h3>
+              <textarea class="lines" aria-labelledby="more-label" data-bind="happiness.more" rows="4" spellcheck="true"></textarea>
+            </div>
+            <div class="arch">
+              <h3 id="less-label">Less of this:</h3>
+              <textarea class="lines" aria-labelledby="less-label" data-bind="happiness.less" rows="4" spellcheck="true"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <section class="sheet" id="history" aria-labelledby="history-title">
+      <img class="corner corner-tl" src="assets/corner-tl.png" alt="">
+      <img class="corner corner-tr" src="assets/corner-tr.png" alt="">
+      <img class="corner corner-bl" src="assets/corner-bl.png" alt="">
+      <img class="corner corner-br" src="assets/corner-br.png" alt="">
+      <div class="sheet-body">
+        <h2 id="history-title">Your Days</h2>
+        <p class="history-lead" id="history-count">No days written in this browser yet.</p>
+        <div class="cal-nav">
+          <button type="button" id="cal-prev" aria-label="Previous month">‹</button>
+          <h3 id="cal-title"></h3>
+          <button type="button" id="cal-next" aria-label="Next month">›</button>
+        </div>
+        <div class="cal" id="cal-grid"></div>
+        <p class="cal-key"><span><i class="swatch"></i>A day with an entry</span> <span><i class="swatch today"></i>Today</span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <img src="assets/logo-dark.png" alt="" width="331" height="249">
+    <p>Words and artwork by Casey Voss, The Curl Boss. This page keeps your journal on your own device.</p>
+  </footer>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-message">
+    <form method="dialog">
+      <p id="confirm-message"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel">Cancel</button>
+        <button type="submit" class="danger" id="confirm-ok" value="ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/journal.js"></script>
+</body>
+</html>
