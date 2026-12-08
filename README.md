@@ -2,7 +2,7 @@
 
 An interactive edition of **The Hair, Heart, & Happiness Journal: A Curly Girl's Guide to Self Acceptance** by Casey Voss (The Curl Boss).
 
-There are no accounts and no server. Each visitor’s journal stays in their own browser (`localStorage`). The same static files work on a laptop and on a phone.
+There are no accounts and no server. Each visitor’s journal stays in their own browser (`localStorage` for the writing, IndexedDB for photos). The same static files work on a laptop and on a phone.
 
 ## Run locally
 
@@ -37,7 +37,18 @@ The QR code on the steps page and the products page both decode to:
 - **History** shows which days have anything written.
 - **Export** downloads `hair-heart-happiness-journal.json`.
 - **Import** merges a backup into this browser. If a day exists in both, the file replaces that day, after you confirm. Products and combos in the file are merged by id. A backup from before custom products still imports and leaves the product list on this device alone.
-- **Clear this day** asks you to confirm, then removes only the open date.
+- **Clear this day** asks you to confirm, then removes only the open date, including its photos.
+- **Include photos** is on for **Export**. Uncheck it for a smaller file of the written entries only. A backup from before photos still imports.
+
+## Photos
+
+On the curl tracker, **Add photos** takes one or more pictures from the camera or the gallery. Each picture is resized on the device (long edge about 1280 pixels, JPEG) and kept in this browser, separate from the written entry. Thumbnails show on the day and under the history calendar. Tap one to open it. Remove asks you to confirm. Clearing the day deletes its pictures.
+
+## Export for AI
+
+**Export for AI** builds one Markdown file: a short note about what the journal is and what to look for, a summary (date range, how many days, how often each product and combo was used), then every filled-in field for each day in order. Your own products are marked custom. Empty fields are left out. The file ends with a compact JSON block of the same days.
+
+Choose all days, the last 30, the last 90, or a custom range. **Copy** puts the Markdown on the clipboard. **Download .md** saves the file. **Download .zip** saves the Markdown plus the photos for those days, named by date. On a phone that can share files, **Share** hands the zip to the system share sheet.
 
 ## Your products
 

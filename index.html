@@ -306,9 +306,18 @@
               <button type="button" id="btn-history">History</button>
               <button type="button" id="btn-export">Export</button>
               <button type="button" id="btn-import">Import</button>
+              <button type="button" id="btn-ai">Export for AI</button>
+              <!--
+                On by default so a backup can move photos to another browser.
+                Uncheck it for a smaller file of the written entries only.
+              -->
+              <label class="export-photos">
+                <input type="checkbox" id="export-photos" checked>
+                Include photos
+              </label>
               <button type="button" id="btn-clear" class="btn-clear">Clear this day</button>
             </div>
-            <p class="device-note">Entries stay in this browser. Export a JSON backup before you clear the browser’s data.</p>
+            <p class="device-note">Entries and photos stay in this browser. Export a JSON backup before you clear the browser’s data.</p>
           </div>
         </div>
         <input type="file" id="import-file" accept="application/json,.json" hidden>
@@ -322,6 +331,22 @@
         <div class="sheet-body">
           <p class="print-date" id="print-date"></p>
           <h2 id="curl-title">Daily Curl Tracker</h2>
+
+          <!--
+            Photos belong to this calendar day. capture is left off so a
+            phone can pick the camera or the gallery. The files are
+            downscaled in the browser and stored in IndexedDB, not in
+            the written entry.
+          -->
+          <div class="photo-block" id="photo-block">
+            <p class="photo-label" id="photo-label">Photos</p>
+            <div class="photo-row" id="photo-row"></div>
+            <label class="photo-add no-print">
+              Add photos
+              <input id="photo-input" type="file" accept="image/*" multiple aria-labelledby="photo-label">
+            </label>
+            <p class="photo-error" id="photo-error" role="alert" hidden></p>
+          </div>
 
           <fieldset>
             <legend class="sr-only">Day of the week</legend>
@@ -597,7 +622,8 @@
           <button type="button" id="cal-next" aria-label="Next month">›</button>
         </div>
         <div class="cal" id="cal-grid"></div>
-        <p class="cal-key"><span><i class="swatch"></i>A day with an entry</span> <span><i class="swatch today"></i>Today</span></p>
+        <p class="cal-key"><span><i class="swatch"></i>A day with an entry</span> <span><i class="swatch today"></i>Today</span> <span><i class="swatch photo"></i>Has a photo</span></p>
+        <div class="history-photos" id="history-photos" hidden></div>
       </div>
     </section>
   </main>
@@ -606,6 +632,38 @@
     <img src="assets/logo-dark.png" alt="" width="331" height="249">
     <p>Words and artwork by Casey Voss, The Curl Boss. This page keeps your journal on your own device.</p>
   </footer>
+
+  <dialog id="photo-viewer" class="photo-viewer" aria-label="Journal photo">
+    <form method="dialog" class="photo-viewer-bar">
+      <button type="submit" value="cancel">Close</button>
+      <button type="button" class="danger" id="photo-viewer-delete">Remove</button>
+    </form>
+    <img id="photo-viewer-img" alt="">
+  </dialog>
+
+  <dialog id="ai-dialog" class="ai-dialog" aria-labelledby="ai-title">
+    <h2 id="ai-title">Export for AI</h2>
+    <p class="ai-lead">A Markdown file of the days you choose, written out in plain words, with a JSON block at the end.</p>
+    <fieldset class="ai-range">
+      <legend>Which days</legend>
+      <label><input type="radio" name="ai-range" value="all" checked> All days</label>
+      <label><input type="radio" name="ai-range" value="30"> Last 30 days</label>
+      <label><input type="radio" name="ai-range" value="90"> Last 90 days</label>
+      <label><input type="radio" name="ai-range" value="custom"> Custom range</label>
+      <div class="ai-custom">
+        <label>From <input type="date" id="ai-from"></label>
+        <label>To <input type="date" id="ai-to"></label>
+      </div>
+    </fieldset>
+    <div class="dialog-actions">
+      <button type="button" id="ai-copy">Copy</button>
+      <button type="button" id="ai-download">Download .md</button>
+      <button type="button" id="ai-zip">Download .zip</button>
+      <button type="button" id="ai-share" hidden>Share</button>
+      <button type="button" id="ai-close">Close</button>
+    </div>
+    <p class="ai-status" id="ai-status" role="status"></p>
+  </dialog>
 
   <dialog id="confirm-dialog" aria-labelledby="confirm-message">
     <form method="dialog">
