@@ -1,0 +1,50 @@
+# Deploy the static journal to GitHub Pages on every push to main.
+# One-time repository setting (not changed by this file):
+# Settings → Pages → Build and deployment → Source: GitHub Actions.
+# There is no compile step. Relative asset paths work at the project
+# subpath /hair-heart-happiness/.
+
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      # Ship the site files only. The checkout also contains .git,
+      # which should not be part of the published artifact.
+      - name: Stage site files
+        run: |
+          mkdir -p /tmp/site
+          tar --exclude .git --exclude _site -cf - . | tar -C /tmp/site -xf -
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
