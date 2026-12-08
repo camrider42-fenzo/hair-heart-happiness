@@ -230,6 +230,19 @@ h1, h2, h3, h4, p {
   border-radius: 4px;
   box-shadow: 0 12px 36px rgba(36, 84, 108, 0.08);
   scroll-margin-top: calc(var(--header-h) + 0.4rem);
+  /*
+    One width drives both the corner art and the safe inset.
+    Measured on the PNGs (386×523): the top flourish covers the
+    first ~20% of the corner and nearly its full width. Beside a
+    title, about a third of the way down, the side vine still
+    reaches ~30% of the corner width. Bottom corners mirror that,
+    and the lilies thicken again in the last ~20% of the height.
+    Side padding is 40% of this width so type stays clear of the
+    vine; the vertical padding keeps titles and the last lines
+    above those lilies. Slightly smaller on phones so the frame
+    does not eat the page.
+  */
+  --frame-w: clamp(100px, 28vw, 230px);
 }
 
 /* The save bar sticks over the three trackers, so anchor jumps clear it. */
@@ -241,7 +254,7 @@ h1, h2, h3, h4, p {
 
 .corner {
   position: absolute;
-  width: clamp(112px, 32vw, 230px);
+  width: var(--frame-w);
   height: auto;
   pointer-events: none;
   user-select: none;
@@ -256,8 +269,12 @@ h1, h2, h3, h4, p {
 .sheet-body {
   position: relative;
   z-index: 1;
-  /* Top and bottom clear the hanging lilies; the title sits in the gap between them. */
-  padding: 5.6rem 1.05rem 6.2rem;
+  /* See --frame-w. 0.62 / 0.78 of the frame clears the lilies; 0.40 clears the side vine. */
+  padding-top: max(5.2rem, calc(var(--frame-w) * 0.62));
+  padding-inline: max(1.15rem, calc(var(--frame-w) * 0.40));
+  padding-bottom: max(5.8rem, calc(var(--frame-w) * 0.78));
+  container-type: inline-size;
+  container-name: sheet;
 }
 
 .sheet h2,
@@ -1544,25 +1561,43 @@ dialog p {
   }
 }
 
-@media (max-width: 420px) {
-  .day-row label {
-    min-width: 2.15rem;
-    padding-inline: 0.05rem;
+/*
+  The frame inset leaves a narrow column on a phone. Seven day
+  labels at a 44px floor wrap SUN, and day 7, onto a second line.
+  Share one row instead, and keep the 44px tap height.
+*/
+@container sheet (max-width: 36rem) {
+  .day-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
   }
 
-  .day-row span {
-    letter-spacing: 0.06em;
-    font-size: 0.72rem;
+  .day-row:has(.day-word) {
+    grid-template-columns: auto repeat(7, minmax(0, 1fr));
+  }
+
+  .day-row label {
+    min-width: 0;
+    padding-inline: 0;
+  }
+
+  .day-row span,
+  .day-row .day-word {
+    letter-spacing: 0.02em;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .day-row .day-word {
+    margin-right: 0.2rem;
+    letter-spacing: 0.08em;
   }
 }
 
 @media (min-width: 640px) {
   .sheet {
     margin: 1.25rem auto 1.5rem;
-  }
-
-  .sheet-body {
-    padding: 6.2rem 2.4rem 6.8rem;
   }
 
   .steps {
@@ -1581,10 +1616,6 @@ dialog p {
 }
 
 @media (min-width: 860px) {
-  .sheet-body {
-    padding: 6.4rem 4.2rem 7rem;
-  }
-
   /* The ordered list drops out of the box so the QR sits in the twelfth cell. */
   .steps-layout {
     display: grid;
@@ -1629,12 +1660,8 @@ dialog p {
 }
 
 @media (min-width: 1100px) {
-  .corner {
-    width: 250px;
-  }
-
-  .sheet-body {
-    padding: 6.8rem 5.5rem 7.4rem;
+  .sheet {
+    --frame-w: 240px;
   }
 }
 
