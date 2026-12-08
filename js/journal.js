@@ -1,11 +1,16 @@
 /* ============================================================
    The Hair, Heart, & Happiness Journal — on-device entries
-   cspell:ignore Voss voss
+   cspell:ignore Voss voss Casey noopener noreferrer
 
    There are no accounts. Each calendar day is one record in
    localStorage under STORAGE_KEY. The day-of-week circles and
    the day 1–7 picker are fields inside that record (a wash week
    is not the same thing as the calendar date).
+
+   The same store holds this visitor's products and combos.
+   A custom choice is saved as { id, name }. The id stays put
+   when the product is renamed. If the product is later deleted,
+   the tracker shows the name that was saved on the day.
 
    Yes/no pills are exclusive. The open circles in the original
    journal are independent, so those groups are checkboxes.
@@ -152,32 +157,38 @@
     base.happiness.thankful = pad(base.happiness.thankful, 3);
     ["have", "fillWith", "combo", "application", "diffuse", "sealWith"].forEach(function (key) {
       if (!Array.isArray(base.curl[key])) base.curl[key] = [];
-      base.curl[key] = base.curl[key].map(function (item) {
-        /* cspell:ignore innerpeace airdry -- older entries stored those labels */
-        if (item === "innerpeace") return "inner peace";
-        if (item === "innerpeace + sweet spirit") return "inner peace + sweet spirit";
-        if (item === "airdry") return "air-dry";
-        return item;
+      base.curl[key] = base.curl[key].map(normalizeChoice).filter(function (item) {
+        return item != null && item !== "";
       });
     });
     return base;
   }
 
+  function emptyStore() {
+    return { version: 2, entries: {}, products: [], combos: [] };
+  }
+
   function loadStore() {
     if (!canStore) {
-      if (!memoryStore) memoryStore = { version: 1, entries: {} };
+      if (!memoryStore) memoryStore = emptyStore();
       return memoryStore;
     }
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { version: 1, entries: {} };
+      if (!raw) return emptyStore();
       var data = JSON.parse(raw);
-      if (!data || typeof data.entries !== "object" || !data.entries) {
-        return { version: 1, entries: {} };
-      }
-      return { version: 1, entries: data.entries };
+      if (!data || typeof data !== "object" || Array.isArray(data)) return emptyStore();
+      var entries = data.entries && typeof data.entries === "object" && !Array.isArray(data.entries)
+        ? data.entries
+        : {};
+      return {
+        version: 2,
+        entries: entries,
+        products: Array.isArray(data.products) ? data.products.map(cleanProduct).filter(Boolean) : [],
+        combos: Array.isArray(data.combos) ? data.combos.map(cleanCombo).filter(Boolean) : []
+      };
     } catch (err) {
-      return { version: 1, entries: {} };
+      return emptyStore();
     }
   }
 
@@ -209,7 +220,7 @@
       if (el.type === "radio") {
         if (el.checked) setPath(entry, path, el.value);
       } else if (el.type === "checkbox") {
-        if (el.checked) getPath(entry, path).push(el.value);
+        if (el.checked) getPath(entry, path).push(readChoice(el));
       } else if (el.matches("input, textarea")) {
         setPath(entry, path, el.value);
       }
@@ -234,7 +245,7 @@
       if (el.type === "radio") {
         el.checked = val != null && el.value === String(val);
       } else if (el.type === "checkbox") {
-        el.checked = Array.isArray(val) && val.indexOf(el.value) !== -1;
+        el.checked = choiceSelected(val, el);
       } else if (el.matches("input, textarea")) {
         el.value = val == null ? "" : String(val);
       }
@@ -298,6 +309,10 @@
     var saved = store.entries[iso];
     var entry = mergeEntry(saved);
     if (!saved) entry.curl.weekday = weekdayFor(iso);
+    /* Rebuild custom rows before checking boxes, so a renamed or
+       deleted product still has a control to mark. */
+    renderShelf();
+    renderTrackerChoices(entry);
     applyEntry(entry);
     if (printDate) printDate.textContent = "Journal date: " + formatLong(iso);
     if (saved) setStatus(canStore ? "Saved on this device" : "Saved for this tab only");
@@ -379,18 +394,22 @@
   }
 
   function normalizeImport(data) {
-    var entries = null;
-    if (data && data.entries && typeof data.entries === "object" && !Array.isArray(data.entries)) {
-      entries = data.entries;
-    } else if (data && typeof data === "object" && !Array.isArray(data)) {
-      var keys = Object.keys(data);
-      if (keys.length && keys.every(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(k); })) {
-        entries = data;
-      }
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("This file is not a journal backup.");
     }
-    if (!entries) throw new Error("This file is not a journal backup.");
+    var entries = null;
+    if (data.entries && typeof data.entries === "object" && !Array.isArray(data.entries)) {
+      entries = data.entries;
+    } else if (Object.keys(data).some(function (key) { return /^\d{4}-\d{2}-\d{2}$/.test(key); })) {
+      entries = data;
+    }
+    /* null means this file has no catalog. An older backup is like that,
+       and importing it must not wipe products already on this device. */
+    var products = Array.isArray(data.products) ? data.products.map(cleanProduct).filter(Boolean) : null;
+    var combos = Array.isArray(data.combos) ? data.combos.map(cleanCombo).filter(Boolean) : null;
+    if (!entries && !products && !combos) throw new Error("This file is not a journal backup.");
     var clean = {};
-    Object.keys(entries).forEach(function (key) {
+    Object.keys(entries || {}).forEach(function (key) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
       var value = entries[key];
       if (!value || typeof value !== "object") return;
@@ -402,7 +421,592 @@
         updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : new Date().toISOString()
       };
     });
-    return clean;
+    return { entries: clean, products: products, combos: combos };
+  }
+
+  /* ----------------------------------------------------------------
+     The visitor's shelf. Casey's checkbox values stay plain strings
+     so a backup from before this feature still checks the same boxes.
+     Anything the visitor adds is { id, name }.
+     ---------------------------------------------------------------- */
+
+  var BUILTINS = [
+    { id: "sweet-spirit-leave-in", name: "Sweet Spirit Leave In" },
+    { id: "quiet-calm", name: "Quiet Calm" },
+    { id: "serenity-smoothing-cream", name: "Serenity Smoothing Cream" },
+    { id: "i-create-volume", name: "I Create Volume" },
+    { id: "inner-peace", name: "Inner Peace" },
+    { id: "sweet-spirit", name: "Sweet Spirit" },
+    { id: "i-create-hold", name: "I Create Hold" },
+    { id: "i-create-curl-memory", name: "I Create Curl Memory" },
+    { id: "i-create-lift", name: "I Create Lift" },
+    { id: "i-create-definition", name: "I Create Definition" },
+    { id: "curl-memory", name: "Curl Memory" },
+    { id: "i-create-shine", name: "I Create Shine" }
+  ];
+
+  var PRODUCT_TYPES = ["leave-in", "cream", "gel", "mousse", "shine", "other"];
+  var TYPE_LABELS = {
+    "leave-in": "Leave-in",
+    cream: "Cream",
+    gel: "Gel",
+    mousse: "Mousse",
+    shine: "Shine",
+    other: "Other"
+  };
+
+  var editingProductId = null;
+
+  function uid(prefix) {
+    return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function cleanText(value, max) {
+    return String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, max);
+  }
+
+  function cleanLink(value, strict) {
+    var link = cleanText(value, 300);
+    if (!link) return "";
+    if (!/^https?:\/\//i.test(link)) return strict ? null : "";
+    return link;
+  }
+
+  function cleanProduct(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var id = cleanText(raw.id, 40);
+    var name = cleanText(raw.name, 80);
+    if (!id || !name || !/^[A-Za-z0-9_-]+$/.test(id)) return null;
+    return {
+      id: id,
+      name: name,
+      type: PRODUCT_TYPES.indexOf(raw.type) >= 0 ? raw.type : "",
+      note: cleanText(raw.note, 240),
+      link: cleanLink(raw.link, false) || ""
+    };
+  }
+
+  function cleanCombo(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var id = cleanText(raw.id, 40);
+    var a = cleanText(raw.a, 40);
+    var b = cleanText(raw.b, 40);
+    if (!id || !a || !b) return null;
+    if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^[A-Za-z0-9_-]+$/.test(a) || !/^[A-Za-z0-9_-]+$/.test(b)) {
+      return null;
+    }
+    return {
+      id: id,
+      a: a,
+      b: b,
+      aName: cleanText(raw.aName, 80),
+      bName: cleanText(raw.bName, 80)
+    };
+  }
+
+  function normalizeChoice(item) {
+    /* cspell:ignore innerpeace airdry -- older entries stored those labels */
+    if (typeof item === "string") {
+      if (item === "innerpeace") return "inner peace";
+      if (item === "innerpeace + sweet spirit") return "inner peace + sweet spirit";
+      if (item === "airdry") return "air-dry";
+      return item;
+    }
+    if (item && typeof item === "object" && typeof item.id === "string" && item.id) {
+      return {
+        id: item.id.slice(0, 40),
+        name: typeof item.name === "string" ? item.name.slice(0, 120) : ""
+      };
+    }
+    return null;
+  }
+
+  function readChoice(el) {
+    if (el.dataset.ref) return { id: el.dataset.ref, name: el.dataset.savedName || "" };
+    return el.value;
+  }
+
+  function choiceSelected(list, el) {
+    if (!Array.isArray(list)) return false;
+    return list.some(function (item) {
+      if (item && typeof item === "object") return !!el.dataset.ref && item.id === el.dataset.ref;
+      return item === el.value || (!!el.dataset.ref && item === el.dataset.ref);
+    });
+  }
+
+  function mergeById(current, incoming) {
+    incoming.forEach(function (item) {
+      var index = -1;
+      for (var i = 0; i < current.length; i++) {
+        if (current[i].id === item.id) index = i;
+      }
+      if (index >= 0) current[index] = item;
+      else current.push(item);
+    });
+  }
+
+  function findCustom(store, id) {
+    for (var i = 0; i < store.products.length; i++) {
+      if (store.products[i].id === id) return store.products[i];
+    }
+    return null;
+  }
+
+  function findBuiltin(id) {
+    for (var i = 0; i < BUILTINS.length; i++) {
+      if (BUILTINS[i].id === id) return BUILTINS[i];
+    }
+    return null;
+  }
+
+  /* Live name when the product still exists, otherwise the snapshot. */
+  function partName(store, id, saved) {
+    var custom = findCustom(store, id);
+    if (custom) return custom.name;
+    var builtin = findBuiltin(id);
+    if (builtin) return builtin.name;
+    return saved || "Removed product";
+  }
+
+  function comboLabel(store, combo) {
+    return partName(store, combo.a, combo.aName) + " + " + partName(store, combo.b, combo.bName);
+  }
+
+  function rememberName(store, id, name) {
+    store.combos.forEach(function (combo) {
+      if (combo.a === id) combo.aName = name;
+      if (combo.b === id) combo.bName = name;
+    });
+    Object.keys(store.entries).forEach(function (iso) {
+      var curl = store.entries[iso] && store.entries[iso].curl;
+      if (!curl) return;
+      ["fillWith", "sealWith"].forEach(function (key) {
+        if (!Array.isArray(curl[key])) return;
+        curl[key].forEach(function (item) {
+          if (item && typeof item === "object" && item.id === id) item.name = name;
+        });
+      });
+      if (!Array.isArray(curl.combo)) return;
+      curl.combo.forEach(function (item) {
+        if (!item || typeof item !== "object") return;
+        var combo = null;
+        for (var i = 0; i < store.combos.length; i++) {
+          if (store.combos[i].id === item.id) combo = store.combos[i];
+        }
+        if (combo && (combo.a === id || combo.b === id)) item.name = comboLabel(store, combo);
+      });
+    });
+  }
+
+  function makeCheck(bind, ref, name, missing) {
+    var label = document.createElement("label");
+    label.className = "check mine" + (missing ? " is-missing" : "");
+    var input = document.createElement("input");
+    input.type = "checkbox";
+    input.dataset.bind = bind;
+    input.dataset.ref = ref;
+    input.dataset.savedName = name;
+    input.value = ref;
+    var span = document.createElement("span");
+    span.appendChild(document.createTextNode(name + " "));
+    var tag = document.createElement("em");
+    tag.className = "mine-tag";
+    tag.textContent = missing ? "Removed" : "Mine";
+    span.appendChild(tag);
+    label.appendChild(input);
+    label.appendChild(span);
+    return label;
+  }
+
+  function orphans(list, known) {
+    var seen = {};
+    var out = [];
+    (list || []).forEach(function (item) {
+      if (!item || typeof item !== "object" || !item.id || known[item.id] || seen[item.id]) return;
+      seen[item.id] = true;
+      out.push(item);
+    });
+    return out;
+  }
+
+  function fillSlot(slotId, bind, products, entryList) {
+    var slot = document.getElementById(slotId);
+    if (!slot) return;
+    slot.textContent = "";
+    var known = {};
+    products.forEach(function (product) {
+      known[product.id] = true;
+      slot.appendChild(makeCheck(bind, product.id, product.name, false));
+    });
+    orphans(entryList, known).forEach(function (item) {
+      slot.appendChild(makeCheck(bind, item.id, item.name || "Removed product", true));
+    });
+  }
+
+  function fillComboSelects(store) {
+    ["combo-a", "combo-b", "combo-add-a", "combo-add-b"].forEach(function (id) {
+      var select = document.getElementById(id);
+      if (!select) return;
+      var previous = select.value;
+      select.textContent = "";
+      function addGroup(label, items) {
+        if (!items.length) return;
+        var group = document.createElement("optgroup");
+        group.label = label;
+        items.forEach(function (item) {
+          var opt = document.createElement("option");
+          opt.value = item.id;
+          opt.textContent = item.name;
+          group.appendChild(opt);
+        });
+        select.appendChild(group);
+      }
+      addGroup("Casey's products", BUILTINS);
+      addGroup("My products", store.products);
+      var options = select.querySelectorAll("option");
+      var kept = false;
+      for (var i = 0; i < options.length; i++) {
+        if (previous && options[i].value === previous) {
+          select.value = previous;
+          kept = true;
+        }
+      }
+      /* Product B starts on a different item so the first combo is not A + A. */
+      if (!kept && (id === "combo-b" || id === "combo-add-b") && options.length > 1) {
+        select.value = options[1].value;
+      }
+    });
+  }
+
+  function renderTrackerChoices(entry) {
+    var store = loadStore();
+    var curl = entry && entry.curl ? entry.curl : {};
+    fillSlot("fill-mine", "curl.fillWith", store.products, curl.fillWith);
+    fillSlot("seal-mine", "curl.sealWith", store.products, curl.sealWith);
+    var comboSlot = document.getElementById("combo-mine");
+    if (comboSlot) {
+      comboSlot.textContent = "";
+      var known = {};
+      store.combos.forEach(function (combo) {
+        known[combo.id] = true;
+        comboSlot.appendChild(makeCheck("curl.combo", combo.id, comboLabel(store, combo), false));
+      });
+      orphans(curl.combo, known).forEach(function (item) {
+        comboSlot.appendChild(makeCheck("curl.combo", item.id, item.name || "Removed combo", true));
+      });
+    }
+    fillComboSelects(store);
+  }
+
+  function setProductMessage(error, status) {
+    var err = document.getElementById("product-error");
+    var ok = document.getElementById("product-status");
+    if (err) {
+      err.hidden = !error;
+      err.textContent = error || "";
+    }
+    if (ok) ok.textContent = status || "";
+  }
+
+  function cancelEdit() {
+    editingProductId = null;
+    var form = document.getElementById("product-form");
+    if (form) form.reset();
+    var save = document.getElementById("product-save");
+    if (save) save.textContent = "Add product";
+    var cancel = document.getElementById("product-cancel");
+    if (cancel) cancel.hidden = true;
+  }
+
+  function startEdit(product) {
+    editingProductId = product.id;
+    document.getElementById("product-name").value = product.name;
+    document.getElementById("product-type").value = product.type || "";
+    document.getElementById("product-note").value = product.note || "";
+    document.getElementById("product-link").value = product.link || "";
+    document.getElementById("product-save").textContent = "Save changes";
+    document.getElementById("product-cancel").hidden = false;
+    setProductMessage("", "");
+    var shelf = document.getElementById("my-products");
+    if (shelf && shelf.scrollIntoView) shelf.scrollIntoView({ block: "nearest" });
+    document.getElementById("product-name").focus();
+  }
+
+  function productCard(product) {
+    var li = document.createElement("li");
+    li.className = "mine-card";
+    var title = document.createElement("h4");
+    title.textContent = product.name;
+    li.appendChild(title);
+    if (product.type && TYPE_LABELS[product.type]) {
+      var type = document.createElement("p");
+      type.className = "mine-type";
+      type.textContent = TYPE_LABELS[product.type];
+      li.appendChild(type);
+    }
+    if (product.note) {
+      var note = document.createElement("p");
+      note.textContent = product.note;
+      li.appendChild(note);
+    }
+    if (product.link) {
+      var line = document.createElement("p");
+      var link = document.createElement("a");
+      link.href = product.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = product.link;
+      line.appendChild(link);
+      li.appendChild(line);
+    }
+    var actions = document.createElement("div");
+    actions.className = "mine-card-actions no-print";
+    var edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", function () { startEdit(product); });
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "mine-delete";
+    del.textContent = "Delete";
+    del.addEventListener("click", function () { deleteProduct(product); });
+    actions.appendChild(edit);
+    actions.appendChild(del);
+    li.appendChild(actions);
+    return li;
+  }
+
+  function comboCard(store, combo) {
+    var li = document.createElement("li");
+    li.className = "mine-card";
+    var title = document.createElement("h4");
+    title.textContent = comboLabel(store, combo);
+    li.appendChild(title);
+    var tag = document.createElement("p");
+    tag.className = "mine-type";
+    tag.textContent = "Mine";
+    li.appendChild(tag);
+    var actions = document.createElement("div");
+    actions.className = "mine-card-actions no-print";
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "mine-delete";
+    del.textContent = "Delete";
+    del.addEventListener("click", function () { deleteCombo(combo); });
+    actions.appendChild(del);
+    li.appendChild(actions);
+    return li;
+  }
+
+  function renderShelf() {
+    var store = loadStore();
+    var list = document.getElementById("product-list");
+    if (list) {
+      list.textContent = "";
+      if (!store.products.length) {
+        var empty = document.createElement("li");
+        empty.className = "mine-empty";
+        empty.textContent = "No products of your own yet.";
+        list.appendChild(empty);
+      }
+      store.products.forEach(function (product) {
+        list.appendChild(productCard(product));
+      });
+    }
+    var combos = document.getElementById("combo-list");
+    if (combos) {
+      combos.textContent = "";
+      if (!store.combos.length) {
+        var none = document.createElement("li");
+        none.className = "mine-empty";
+        none.textContent = "No combos of your own yet.";
+        combos.appendChild(none);
+      }
+      store.combos.forEach(function (combo) {
+        combos.appendChild(comboCard(store, combo));
+      });
+    }
+    fillComboSelects(store);
+  }
+
+  function refreshAfterCatalog(entry) {
+    if (!entry) entry = readEntry();
+    renderShelf();
+    renderTrackerChoices(entry);
+    applyEntry(entry);
+  }
+
+  function readProductForm() {
+    var name = cleanText(document.getElementById("product-name").value, 80);
+    var type = document.getElementById("product-type").value;
+    var note = cleanText(document.getElementById("product-note").value, 240);
+    var link = cleanLink(document.getElementById("product-link").value, true);
+    if (!name) return { error: "Give the product a name." };
+    if (link === null) return { error: "Links need to start with http:// or https://." };
+    if (PRODUCT_TYPES.indexOf(type) < 0) type = "";
+    return { product: { name: name, type: type, note: note, link: link } };
+  }
+
+  function saveProductFromForm(event) {
+    event.preventDefault();
+    var read = readProductForm();
+    if (read.error) {
+      setProductMessage(read.error, "");
+      return;
+    }
+    var store = loadStore();
+    var draft = read.product;
+    if (editingProductId) {
+      var existing = findCustom(store, editingProductId);
+      if (!existing) {
+        cancelEdit();
+        return;
+      }
+      existing.name = draft.name;
+      existing.type = draft.type;
+      existing.note = draft.note;
+      existing.link = draft.link;
+      rememberName(store, existing.id, existing.name);
+      saveStore(store);
+      cancelEdit();
+      refreshAfterCatalog(null);
+      setProductMessage("", "Saved " + draft.name);
+      return;
+    }
+    draft.id = uid("p");
+    store.products.push(draft);
+    saveStore(store);
+    document.getElementById("product-form").reset();
+    refreshAfterCatalog(null);
+    setProductMessage("", "Added " + draft.name);
+  }
+
+  function deleteProduct(product) {
+    askConfirm(
+      "Delete " + product.name + "? Days you already wrote still show this name.",
+      "Delete"
+    ).then(function (ok) {
+      if (!ok) return;
+      var entry = readEntry();
+      var store = loadStore();
+      store.products = store.products.filter(function (item) { return item.id !== product.id; });
+      saveStore(store);
+      if (editingProductId === product.id) cancelEdit();
+      refreshAfterCatalog(entry);
+      setProductMessage("", "Deleted " + product.name);
+    });
+  }
+
+  function addCombo(aId, bId) {
+    var store = loadStore();
+    if (!aId || !bId) return { error: "Choose two products." };
+    for (var i = 0; i < store.combos.length; i++) {
+      if (store.combos[i].a === aId && store.combos[i].b === bId) {
+        return { error: "That combo is already in your list." };
+      }
+    }
+    var aName = partName(store, aId, "");
+    var bName = partName(store, bId, "");
+    if (!findBuiltin(aId) && !findCustom(store, aId)) return { error: "Choose two products that are still in your list." };
+    if (!findBuiltin(bId) && !findCustom(store, bId)) return { error: "Choose two products that are still in your list." };
+    var combo = { id: uid("c"), a: aId, b: bId, aName: aName, bName: bName };
+    store.combos.push(combo);
+    saveStore(store);
+    return { combo: combo, store: store };
+  }
+
+  function deleteCombo(combo) {
+    var label = comboLabel(loadStore(), combo);
+    askConfirm("Delete the combo " + label + "? Days you already wrote still show it.", "Delete").then(function (ok) {
+      if (!ok) return;
+      var entry = readEntry();
+      var store = loadStore();
+      store.combos = store.combos.filter(function (item) { return item.id !== combo.id; });
+      saveStore(store);
+      refreshAfterCatalog(entry);
+    });
+  }
+
+  function addInlineProduct(input, listKey) {
+    var name = cleanText(input.value, 80);
+    if (!name) {
+      input.focus();
+      return;
+    }
+    var entry = readEntry();
+    var store = loadStore();
+    var product = { id: uid("p"), name: name, type: "", note: "", link: "" };
+    store.products.push(product);
+    saveStore(store);
+    if (!Array.isArray(entry.curl[listKey])) entry.curl[listKey] = [];
+    entry.curl[listKey].push({ id: product.id, name: product.name });
+    input.value = "";
+    refreshAfterCatalog(entry);
+    commit();
+  }
+
+  function bindCatalog() {
+    var productForm = document.getElementById("product-form");
+    if (productForm) productForm.addEventListener("submit", saveProductFromForm);
+    var cancel = document.getElementById("product-cancel");
+    if (cancel) cancel.addEventListener("click", function () {
+      cancelEdit();
+      setProductMessage("", "");
+    });
+    var comboForm = document.getElementById("combo-form");
+    if (comboForm) {
+      comboForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var err = document.getElementById("combo-error");
+        var result = addCombo(
+          document.getElementById("combo-a").value,
+          document.getElementById("combo-b").value
+        );
+        if (result.error) {
+          if (err) {
+            err.hidden = false;
+            err.textContent = result.error;
+          }
+          return;
+        }
+        if (err) err.hidden = true;
+        refreshAfterCatalog(null);
+      });
+    }
+    function wireAdd(inputId, buttonId, listKey) {
+      var input = document.getElementById(inputId);
+      var button = document.getElementById(buttonId);
+      if (!input || !button) return;
+      button.addEventListener("click", function () { addInlineProduct(input, listKey); });
+      input.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        addInlineProduct(input, listKey);
+      });
+    }
+    wireAdd("fill-add-name", "fill-add-btn", "fillWith");
+    wireAdd("seal-add-name", "seal-add-btn", "sealWith");
+    var comboBtn = document.getElementById("combo-add-btn");
+    if (comboBtn) {
+      comboBtn.addEventListener("click", function () {
+        var result = addCombo(
+          document.getElementById("combo-add-a").value,
+          document.getElementById("combo-add-b").value
+        );
+        if (result.error) {
+          setStatus(result.error);
+          return;
+        }
+        var entry = readEntry();
+        if (!Array.isArray(entry.curl.combo)) entry.curl.combo = [];
+        entry.curl.combo.push({
+          id: result.combo.id,
+          name: comboLabel(result.store, result.combo)
+        });
+        refreshAfterCatalog(entry);
+        commit();
+      });
+    }
   }
 
   function bindEvents() {
@@ -451,6 +1055,8 @@
     /* The date field switches days; it is not part of the day's answers. */
     function onFieldEdit(event) {
       if (event.target === dateInput) return;
+      /* Adding a product is not an answer on the day. */
+      if (event.target.closest && event.target.closest(".mine-add")) return;
       scheduleSave();
     }
 
@@ -483,9 +1089,11 @@
       var payload = {
         journal: "The Hair, Heart, & Happiness Journal",
         author: "Casey Voss",
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
-        entries: store.entries
+        entries: store.entries,
+        products: store.products,
+        combos: store.combos
       };
       download("hair-heart-happiness-journal.json", JSON.stringify(payload, null, 2));
       setStatus("Backup downloaded");
@@ -512,26 +1120,35 @@
           setStatus("Could not read that backup");
           return;
         }
-        var incomingDates = Object.keys(incoming);
-        if (!incomingDates.length) {
-          setStatus("That backup has no days in it");
+        var incomingDates = Object.keys(incoming.entries);
+        var productCount = incoming.products ? incoming.products.length : 0;
+        var comboCount = incoming.combos ? incoming.combos.length : 0;
+        if (!incomingDates.length && !productCount && !comboCount) {
+          setStatus("That backup has nothing to import");
           return;
         }
         var store = loadStore();
         var overlaps = incomingDates.filter(function (iso) { return store.entries[iso]; }).length;
-        var message = "Import " + incomingDates.length + " day" +
-          (incomingDates.length === 1 ? "" : "s") + " onto this device?";
+        var bits = [];
+        if (incomingDates.length) {
+          bits.push(incomingDates.length + " day" + (incomingDates.length === 1 ? "" : "s"));
+        }
+        if (productCount) bits.push(productCount + " product" + (productCount === 1 ? "" : "s"));
+        if (comboCount) bits.push(comboCount + " combo" + (comboCount === 1 ? "" : "s"));
+        var message = "Import " + bits.join(", ") + " onto this device?";
         if (overlaps) {
-          message += " " + overlaps + " of them will replace days already saved here.";
+          message += " " + overlaps + " of the days will replace days already saved here.";
         }
         askConfirm(message, "Import").then(function (ok) {
           if (!ok) return;
           incomingDates.forEach(function (iso) {
-            store.entries[iso] = incoming[iso];
+            store.entries[iso] = incoming.entries[iso];
           });
+          if (incoming.products) mergeById(store.products, incoming.products);
+          if (incoming.combos) mergeById(store.combos, incoming.combos);
           saveStore(store);
           loadDate(currentISO(), { keepMonth: true });
-          setStatus("Imported " + incomingDates.length + " day" + (incomingDates.length === 1 ? "" : "s"));
+          setStatus("Imported " + bits.join(", "));
         });
       };
       reader.readAsText(file);
@@ -611,6 +1228,7 @@
   viewYear = initial.getFullYear();
   viewMonth = initial.getMonth();
   bindEvents();
+  bindCatalog();
   loadDate(today);
   watchSections();
 })();
