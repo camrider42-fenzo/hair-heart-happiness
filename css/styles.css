@@ -877,6 +877,238 @@ legend,
   padding: 0.3rem 0.2rem;
 }
 
+/* ---------- the visitor's own products ---------- */
+
+.mine-shelf {
+  margin-top: 2rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid rgba(36, 84, 108, 0.16);
+}
+
+.mine-shelf h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-style: italic;
+  font-size: 1.85rem;
+  margin: 1.2rem 0 0.3rem;
+}
+
+.mine-shelf h3:first-child {
+  margin-top: 0;
+}
+
+.mine-lead {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+}
+
+.mine-form {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+}
+
+.mine-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-family: var(--label);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mine-form input,
+.mine-form select,
+.mine-add input,
+.mine-add select {
+  min-height: 44px;
+  border: 1.5px solid var(--teal);
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  background: #fff;
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: var(--sans);
+  font-size: 1rem;
+}
+
+.mine-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.mine-form button,
+.mine-add button,
+.mine-card button {
+  min-height: 44px;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--teal);
+  background: #fff;
+  color: var(--teal-deep);
+  font-family: var(--label);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mine-form button[type="submit"],
+.mine-add button {
+  background: var(--teal);
+  color: #fff;
+}
+
+.mine-card .mine-delete {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: #fff;
+}
+
+.mine-error,
+.mine-status {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.mine-error {
+  color: var(--danger);
+}
+
+.mine-status {
+  color: var(--muted);
+}
+
+.mine-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mine-card {
+  border: 1px solid rgba(36, 84, 108, 0.18);
+  border-radius: 14px;
+  padding: 0.75rem 0.85rem;
+  background: #fff;
+}
+
+.mine-card h4 {
+  margin: 0 0 0.15rem;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.mine-type,
+.mine-tag {
+  font-family: var(--label);
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.mine-card p {
+  margin: 0.2rem 0 0;
+}
+
+.mine-card a {
+  color: var(--teal);
+}
+
+.mine-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+}
+
+.mine-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.mine-slot {
+  display: contents;
+}
+
+.check.mine input {
+  border-color: var(--gold-deep);
+}
+
+.check.is-missing span {
+  color: var(--muted);
+}
+
+.mine-tag {
+  margin-left: 0.35rem;
+}
+
+.mine-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.35rem auto 0.6rem;
+  max-width: 22rem;
+}
+
+.mine-add input,
+.mine-add select {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+/* Two named products need the width of the column, or the closed select clips the name. */
+.mine-add.mine-add-combo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  max-width: 36rem;
+  width: 100%;
+}
+
+.mine-add.mine-add-combo select {
+  width: 100%;
+}
+
+.mine-add.mine-add-combo button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@media (max-width: 719px) {
+  .mine-add.mine-add-combo {
+    grid-template-columns: 1fr;
+  }
+
+  .mine-add.mine-add-combo .mine-plus {
+    justify-self: center;
+    line-height: 1;
+  }
+}
+
+.mine-plus {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  color: var(--teal);
+}
+
+@media (min-width: 640px) {
+  .mine-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mine-form-actions,
+  .mine-error,
+  .mine-status {
+    grid-column: 1 / -1;
+  }
+}
+
 .lines {
   /* --rule is the line box. Do not reuse --line; that token is the ink color. */
   --rule: var(--line-h);
@@ -1384,7 +1616,8 @@ dialog p {
 
   .tracker-grid .yn,
   .tracker-grid .checks,
-  .tracker-grid .inline-checks {
+  .tracker-grid .inline-checks,
+  .tracker-grid .mine-add {
     justify-content: flex-start;
     margin-left: 0;
   }

@@ -227,6 +227,61 @@
             <p>Always diffuse your curls <strong>**100%**</strong> after product application to lock in definition. Once dry, break the cast using I Create Shine for a soft, touchable finish!</p>
           </div>
         </div>
+
+        <!--
+          My Products is this visitor's shelf, kept in localStorage.
+          Casey's routines above stay as printed. Names here are the
+          visitor's own and can be edited or removed.
+        -->
+        <div class="mine-shelf" id="my-products">
+          <h3 id="my-products-title">My Products</h3>
+          <p class="mine-lead">Add products you use. They stay in this browser and appear in the curl tracker, marked as yours.</p>
+          <form id="product-form" class="mine-form no-print" autocomplete="off">
+            <label>Name
+              <input id="product-name" name="product-name" type="text" maxlength="80" required>
+            </label>
+            <label>Type
+              <select id="product-type" name="product-type">
+                <option value="">Optional</option>
+                <option value="leave-in">Leave-in</option>
+                <option value="cream">Cream</option>
+                <option value="gel">Gel</option>
+                <option value="mousse">Mousse</option>
+                <option value="shine">Shine</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label>Note
+              <input id="product-note" name="product-note" type="text" maxlength="240">
+            </label>
+            <label>Link
+              <input id="product-link" name="product-link" type="text" inputmode="url" maxlength="300" placeholder="https://">
+            </label>
+            <div class="mine-form-actions">
+              <button type="submit" id="product-save">Add product</button>
+              <button type="button" id="product-cancel" hidden>Cancel</button>
+            </div>
+            <p class="mine-error" id="product-error" role="alert" hidden></p>
+            <p class="mine-status" id="product-status" role="status"></p>
+          </form>
+          <ul class="mine-list" id="product-list" aria-label="Your products"></ul>
+
+          <h3 id="my-combos-title">My Combos</h3>
+          <p class="mine-lead">Pair two products. The pair shows up under “What combo did I use?”.</p>
+          <form id="combo-form" class="mine-form mine-combo-form no-print" autocomplete="off">
+            <label>Product A
+              <select id="combo-a" name="combo-a"></select>
+            </label>
+            <label>Product B
+              <select id="combo-b" name="combo-b"></select>
+            </label>
+            <div class="mine-form-actions">
+              <button type="submit" id="combo-save">Add combo</button>
+            </div>
+            <p class="mine-error" id="combo-error" role="alert" hidden></p>
+          </form>
+          <ul class="mine-list" id="combo-list" aria-label="Your combos"></ul>
+        </div>
       </div>
     </section>
 
@@ -335,12 +390,19 @@
               </fieldset>
               <fieldset>
                 <legend>What did I fill with:</legend>
-                <div class="checks">
+                <div class="checks" id="fill-checks">
                   <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="sweet spirit leave in"><span>SWEET SPIRIT LEAVE IN</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="quiet calm"><span>QUIET CALM</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="serenity smoothing cream"><span>SERENITY SMOOTHING CREAM</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="i create volume"><span>I CREATE VOLUME</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.fillWith" value="inner peace"><span>INNER PEACE</span></label>
+                  <!-- Custom products are rendered into this slot, after Casey's defaults. -->
+                  <div class="mine-slot" id="fill-mine"></div>
+                </div>
+                <div class="mine-add no-print">
+                  <label class="sr-only" for="fill-add-name">Add a product you fill with</label>
+                  <input id="fill-add-name" type="text" maxlength="80" placeholder="Add a product" autocomplete="off">
+                  <button type="button" id="fill-add-btn">+ Add</button>
                 </div>
               </fieldset>
               <fieldset>
@@ -359,11 +421,17 @@
               </fieldset>
               <fieldset>
                 <legend>What did I seal with:</legend>
-                <div class="checks">
+                <div class="checks" id="seal-checks">
                   <label class="check"><input type="checkbox" data-bind="curl.sealWith" value="i create hold"><span>I CREATE HOLD</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.sealWith" value="i create curl memory"><span>I CREATE CURL MEMORY</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.sealWith" value="i create lift"><span>I CREATE LIFT</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.sealWith" value="i create definition"><span>I CREATE DEFINITION</span></label>
+                  <div class="mine-slot" id="seal-mine"></div>
+                </div>
+                <div class="mine-add no-print">
+                  <label class="sr-only" for="seal-add-name">Add a product you seal with</label>
+                  <input id="seal-add-name" type="text" maxlength="80" placeholder="Add a product" autocomplete="off">
+                  <button type="button" id="seal-add-btn">+ Add</button>
                 </div>
               </fieldset>
             </div>
@@ -386,12 +454,21 @@
               </fieldset>
               <fieldset>
                 <legend>What combo did I use?</legend>
-                <div class="checks">
+                <div class="checks" id="combo-checks">
                   <label class="check"><input type="checkbox" data-bind="curl.combo" value="sweet spirit + volume"><span>SWEET SPIRIT + VOLUME</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.combo" value="lift + curl memory"><span>LIFT + CURL MEMORY</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.combo" value="inner peace + sweet spirit"><span>INNER PEACE + SWEET SPIRIT</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.combo" value="curl memory"><span>CURL MEMORY</span></label>
                   <label class="check"><input type="checkbox" data-bind="curl.combo" value="other"><span>OTHER</span></label>
+                  <div class="mine-slot" id="combo-mine"></div>
+                </div>
+                <div class="mine-add mine-add-combo no-print">
+                  <label class="sr-only" for="combo-add-a">First product in a new combo</label>
+                  <select id="combo-add-a"></select>
+                  <span class="mine-plus" aria-hidden="true">+</span>
+                  <label class="sr-only" for="combo-add-b">Second product in a new combo</label>
+                  <select id="combo-add-b"></select>
+                  <button type="button" id="combo-add-btn">+ Add</button>
                 </div>
                 <label class="sr-only" for="combo-other">Other combo</label>
                 <input class="write-in" id="combo-other" type="text" data-bind="curl.comboOther" autocomplete="off">

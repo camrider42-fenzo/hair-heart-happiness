@@ -36,8 +36,18 @@ The QR code on the steps page and the products page both decode to:
 - Edits save on their own. The bar under the navigation says when the day is saved.
 - **History** shows which days have anything written.
 - **Export** downloads `hair-heart-happiness-journal.json`.
-- **Import** merges a backup into this browser. If a day exists in both, the file replaces that day, after you confirm.
+- **Import** merges a backup into this browser. If a day exists in both, the file replaces that day, after you confirm. Products and combos in the file are merged by id. A backup from before custom products still imports and leaves the product list on this device alone.
 - **Clear this day** asks you to confirm, then removes only the open date.
+
+## Your products
+
+On **Product Combinations**, **My Products** is a private list in this browser: a name, an optional type (leave-in, cream, gel, mousse, shine, or other), and an optional note or link. Delete asks you to confirm.
+
+Those products are listed after Casey's defaults under **What did I fill with** and **What did I seal with**, marked **Mine**. **+ Add** on those questions saves a product without leaving the tracker. **My Combos** pairs two products, and that pair shows up under **What combo did I use?**.
+
+A custom choice keeps a stable id plus the name. Renaming a product updates the tracker. Deleting it leaves the saved name on days you already wrote.
+
+**Export** includes the product list and the combos along with the days.
 
 Entries never leave the device unless you export them. Clearing the browser’s site data, or using a private window, removes them.
 
